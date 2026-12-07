@@ -1,6 +1,6 @@
-# TS Vite
+# AI Chatter
 
-Starter for a TypeScript program that runs in the browser. The page is TypeScript and the DOM. [Vite](https://vite.dev/) serves it during development and writes the production bundle. The TypeScript compiler typechecks the program and leaves emit to Vite (`noEmit`).
+Browser chat UI for an OpenAI-compatible Chat Completions API. The page is TypeScript and the DOM. [Vite](https://vite.dev/) serves it and proxies `POST /api/chat` so the API key never ships in the bundle.
 
 Node.js 22.12 or newer and pnpm 11. The package manager is pinned in `package.json` (`packageManager`).
 
@@ -8,15 +8,17 @@ Node.js 22.12 or newer and pnpm 11. The package manager is pinned in `package.js
 
 ```
 index.html                 Browser entry. Loads /src/main.ts.
-src/main.ts                Program entry. Mounts the page into #app.
-src/greet.ts               Sample module, imported as @/greet.
-src/style.css              Page styles, imported from main.ts.
+src/main.ts                Chat UI: state, render, send.
+src/chat.ts                Client for POST /api/chat (SSE).
+src/el.ts                  Small createElement helper.
+src/style.css              Chat layout, imported from main.ts.
 src/vite-env.d.ts          Types for import.meta.env.
-vite.config.ts             Vite: @ alias and the dev-server port.
+vite.config.ts             Vite: @ alias, port, chat plugin.
+chat-api-plugin.ts         Dev/preview POST /api/chat proxy.
 tsconfig.json              Project references for the two configs below.
 tsconfig.app.json          Typecheck src/ (browser, DOM).
-tsconfig.node.json         Typecheck vite.config.ts (Node).
-.env.example               Tracked list of VITE_ variables.
+tsconfig.node.json         Typecheck vite.config.ts and the plugin (Node).
+.env.example               Tracked list of env variables.
 package.json               Scripts and devDependencies.
 ```
 
@@ -27,24 +29,21 @@ package.json               Scripts and devDependencies.
 ```powershell
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 pnpm install
+```
+
+Set `OPENAI_API_KEY` in `.env`. Optionally set `OPENAI_BASE_URL` (default `https://api.openai.com/v1`) and `OPENAI_MODEL` (default `gpt-4o-mini`). `VITE_APP_TITLE` is the page heading.
+
+```powershell
 pnpm dev
 ```
 
-Open http://localhost:5173. The page heading is `Hello, TS Vite`: `greet` in `src/greet.ts` plus `VITE_APP_TITLE` from `.env`.
+Open http://localhost:5173. The Vite plugin handles `POST /api/chat` in `pnpm dev` and `pnpm preview`. A static host of `dist/` has no Node process, so the proxy is not there.
 
 ```powershell
 pnpm typecheck   # tsc only
 pnpm build       # typecheck, then write dist/
-pnpm preview     # serve dist/
+pnpm preview     # serve dist/ with the same /api/chat proxy
 ```
-
-## Start a program from this repository
-
-Copy the directory. Give the copy its own git history with `git init` after removing the old `.git` folder, if it has one. Then:
-
-1. Change `name` in `package.json`.
-2. Set `VITE_APP_TITLE` in `.env.example`, and copy that file to `.env`.
-3. Replace `src/greet.ts` and the call in `src/main.ts` with the program. [Layouts and UIs](docs/ui.md) covers building the page from the DOM and CSS.
 
 ## Documentation
 
